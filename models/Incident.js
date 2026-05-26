@@ -8,7 +8,7 @@ const incidentSchema = new mongoose.Schema({
         type: { type: String, enum: ['Point'], default: 'Point' },
         coordinates: [Number] // [longitud, latitud]
     },
-    reportadoPor: String, // Email del usuario que lo reporta
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, // Relación con el modelo User
     estado: { type: String, enum: ['abierto', 'en_revisión', 'cerrado'], default: 'abierto' },
     gravedad: { type: String, enum: ['baja', 'media', 'alta'], default: 'media' },
     fecha: { type: Date, default: Date.now }
