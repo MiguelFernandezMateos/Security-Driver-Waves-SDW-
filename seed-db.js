@@ -40,18 +40,29 @@ async function seedDatabase() {
     // await User.deleteMany({});
     // console.log('Colecciones antiguas eliminadas');
 
-    console.log('No se han insertado carreteras de prueba. El sistema usará la información real de la base de datos.');
+    // 3. Insertar Usuario Administrador Único
+    console.log('Comprobando usuario administrador...');
+    
+    const adminExists = await User.findOne({ email: 'admin@sdw.com' });
+    
+    if (adminExists) {
+      console.log('El administrador admin@sdw.com ya existe en la base de datos. No se harán cambios.');
+    } else {
+      console.log('Creando nuevo usuario administrador...');
+      const hashedPassword = await bcrypt.hash('admin1234', 10);
+      
+      const adminUser = new User({
+        nombre: 'Admin SDW',
+        email: 'admin@sdw.com',
+        password: hashedPassword,
+        rol: 'admin' // Usando tu esquema exacto
+      });
+      
+      await adminUser.save();
+      console.log('¡Usuario administrador creado con éxito!');
+      console.log('Email: admin@sdw.com | Contraseña: admin1234');
+    }
 
-    // 3. Insertar Usuarios (Comentado para evitar insertar datos de prueba)
-    // const hashedPassword = await bcrypt.hash('sdw123', 10);
-    // const sampleUsers = [ ... ];
-    // const usersResult = await User.insertMany(sampleUsers);
-    // console.log(`${usersResult.length} usuarios de control insertados`);
-
-    console.log('\n--- SCRIPT DE SEED MODIFICADO ---');
-    console.log('Se han desactivado las inserciones de prueba.');
-    console.log('El sistema usará exclusivamente la información existente en la base de datos.');
-    console.log('---------------------------------\n');
 
     await mongoose.connection.close();
     console.log('Desconectado de MongoDB');

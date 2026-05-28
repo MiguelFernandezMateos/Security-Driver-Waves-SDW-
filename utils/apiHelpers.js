@@ -72,5 +72,30 @@ const getTrafficIncidents = async (minLon, minLat, maxLon, maxLat) => {
     }
 };
 
-// Exportamos las TRES funciones para que el controlador las pueda usar
-module.exports = { getWeather, getTrafficData, getTrafficIncidents };
+// NUEVA FUNCIÓN: Devuelve el objeto meteorológico COMPLETO que espera WeatherCard
+const getWeatherFull = async (lat, lon) => {
+    try {
+        const apiKey = process.env.OPENWEATHER_API_KEY;
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&lang=es&appid=${apiKey}`;
+
+        const response = await axios.get(url);
+        const d = response.data;
+
+        return {
+            description:   d.weather?.[0]?.description || 'Sin datos',
+            conditionCode: d.weather?.[0]?.id || 800,
+            temperature:   d.main?.temp,
+            feelsLike:     d.main?.feels_like,
+            humidity:      d.main?.humidity,
+            windSpeed:     d.wind?.speed ? Math.round(d.wind.speed * 3.6) : 0, // m/s → km/h
+            visibility:    d.visibility,                                        // en metros
+            cityName:      d.name || ''
+        };
+    } catch (error) {
+        console.error("Error obteniendo clima completo:", error.message);
+        return null;
+    }
+};
+
+// Exportamos las CUATRO funciones para que el controlador las pueda usar
+module.exports = { getWeather, getTrafficData, getTrafficIncidents, getWeatherFull };
