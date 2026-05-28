@@ -1,60 +1,16 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Map, ChevronRight, AlertTriangle,
-  Activity, Car, Search, Signal, Filter, ArrowUpDown
+  Map, AlertTriangle,
+  Activity, Search, Signal, Filter, ArrowUpDown
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import MapView from '../components/MapView';
+import RoadCard from '../components/RoadCard';
 import { roadsService } from '../services/api';
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 const MADRID_CENTER = { lat: 40.4168, lng: -3.7038 };
-const isDevMode = () => localStorage.getItem('sdw_token') === 'hardcoded-dev-token';
-
-// ─── Datos mock (modo desarrollo) ─────────────────────────────────────────────
-const MOCK_ROADS = [
-  {
-    _id: 'mock-road-1',
-    name: 'A-5',
-    fullName: 'Madrid – Badajoz',
-    description: 'Autovía del Suroeste',
-    coordinates: { lat: 40.3515, lng: -3.8806 },
-    incidentCount: 2,
-    avgSpeed: 97,
-    length: '402 km',
-  },
-  {
-    _id: 'mock-road-2',
-    name: 'A-6',
-    fullName: 'Madrid – La Coruña',
-    description: 'Autovía del Noroeste',
-    coordinates: { lat: 40.4897, lng: -3.8026 },
-    incidentCount: 0,
-    avgSpeed: 112,
-    length: '596 km',
-  },
-  {
-    _id: 'mock-road-3',
-    name: 'A-1',
-    fullName: 'Madrid – Burgos',
-    description: 'Autovía del Norte',
-    coordinates: { lat: 40.5204, lng: -3.6354 },
-    incidentCount: 1,
-    avgSpeed: 88,
-    length: '351 km',
-  },
-  {
-    _id: 'mock-road-4',
-    name: 'A-3',
-    fullName: 'Madrid – Valencia',
-    description: 'Autovía del Este',
-    coordinates: { lat: 40.3754, lng: -3.5274 },
-    incidentCount: 0,
-    avgSpeed: 105,
-    length: '362 km',
-  },
-];
 
 // ─── Componente principal ─────────────────────────────────────────────────────
 const HomePage = () => {
@@ -71,21 +27,16 @@ const HomePage = () => {
   const storedUser = JSON.parse(localStorage.getItem('sdw_user') || '{}');
   const userName = storedUser?.name || storedUser?.email || 'Administrador';
 
-  // ── Fetch carreteras ────────────────────────────────────────────────────────
+  // ── Fetch carreteras desde GET /api/roads ──────────────────────────────────
   useEffect(() => {
     const fetchRoads = async () => {
-      if (isDevMode()) {
-        setRoads(MOCK_ROADS);
-        setLoading(false);
-        return;
-      }
       try {
         const { data } = await roadsService.getRoads();
         const list = Array.isArray(data) ? data : data.roads || [];
         setRoads(list);
       } catch (err) {
         console.error('[HomePage] fetchRoads:', err);
-        setError('No se pudieron cargar las carreteras.');
+        setError('No se pudieron cargar las carreteras. Verifica la conexión con el backend.');
       } finally {
         setLoading(false);
       }
@@ -332,68 +283,6 @@ const HomePage = () => {
         </aside>
       </main>
     </div>
-  );
-};
-
-// ─── Tarjeta de carretera ─────────────────────────────────────────────────────
-const RoadCard = ({ road, onClick }) => {
-  const hasIncidents = (road.incidentCount ?? 0) > 0;
-  const speedColor =
-    (road.avgSpeed ?? 0) >= 80 ? 'text-green-600' :
-      (road.avgSpeed ?? 0) >= 40 ? 'text-yellow-600' : 'text-red-600';
-
-  return (
-    <li>
-      <button
-        onClick={onClick}
-        className="w-full text-left bg-white border border-gray-200 rounded-xl p-4
-                   hover:border-blue-400 hover:shadow-md transition-all duration-150 group"
-      >
-        <div className="flex items-start justify-between gap-2">
-          {/* Icono + nombre */}
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-900 flex items-center justify-center flex-shrink-0 shadow-sm">
-              <span className="text-white text-xs font-extrabold tracking-tight">{road.name}</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-gray-900 truncate">
-                {road.fullName || road.name}
-              </p>
-              {road.description && (
-                <p className="text-xs text-gray-500 truncate mt-0.5">{road.description}</p>
-              )}
-            </div>
-          </div>
-          <ChevronRight
-            size={16}
-            className="text-gray-300 group-hover:text-blue-500 transition-colors mt-1 flex-shrink-0"
-          />
-        </div>
-
-        {/* Métricas */}
-        <div className="flex items-center gap-2 mt-3 flex-wrap">
-          {road.avgSpeed !== undefined && (
-            <span className={`flex items-center gap-1 text-xs font-semibold ${speedColor}`}>
-              <Car size={11} />
-              {road.avgSpeed} km/h
-            </span>
-          )}
-          {road.length && (
-            <span className="text-xs text-gray-400">&bull; {road.length}</span>
-          )}
-          <span
-            className={`ml-auto text-xs font-semibold px-2.5 py-0.5 rounded-full ${hasIncidents
-              ? 'bg-red-100 text-red-700'
-              : 'bg-green-100 text-green-700'
-              }`}
-          >
-            {hasIncidents
-              ? `${road.incidentCount} incidencia${road.incidentCount !== 1 ? 's' : ''}`
-              : 'Sin incidencias'}
-          </span>
-        </div>
-      </button>
-    </li>
   );
 };
 
